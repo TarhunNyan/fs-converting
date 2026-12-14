@@ -1,0 +1,43 @@
+spring:
+  config:
+    import: file:.env[.properties]
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    org.springframework.boot.context.config: TRACE
+    liquibase: DEBUG
+    org.sg01.example.lms: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: env,health,info,metrics,beans,mappings,loggers
+  endpoint:
+    health:
+      show-details: always
+    env:
+      show-values: always
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    instance-info-replication-interval-seconds: 5
+  instance:
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+app:
+  conversion:
+    stale-job-enabled: false
+    job-enabled: false
+  outbox:
+    stale-job-enabled: false
+    job-enabled: false
