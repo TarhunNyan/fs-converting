@@ -26,6 +26,14 @@ management:
     env:
       show-values: always
 
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    instance-info-replication-interval-seconds: 5
+  instance:
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
 app:
   conversion:
     stale-job-enabled: false
