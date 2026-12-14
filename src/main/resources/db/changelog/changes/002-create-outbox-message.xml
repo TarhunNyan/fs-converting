@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="002-create-outbox-message" author="g.stepanov">
+        <createTable tableName="outbox_message">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_outbox_message" nullable="false"/>
+            </column>
+            <column name="aggregate_type" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="aggregate_id" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_type" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="topic" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message_key" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload" type="jsonb">
+                <constraints nullable="false"/>
+            </column>
+            <column name="headers" type="jsonb"/>
+            <column name="status" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attempts" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_error" type="text"/>
+            <column name="created_at" type="timestamptz">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamptz">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sent_at" type="timestamptz"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

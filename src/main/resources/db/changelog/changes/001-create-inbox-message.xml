@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="001-create-inbox-message" author="g.stepanov">
+        <createTable tableName="inbox_message">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" primaryKeyName="pk_inbox_message" nullable="false"/>
+            </column>
+            <column name="kafka_message_id" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kafka_partition" type="integer">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kafka_offset" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload" type="jsonb"/>
+            <column name="created_at" type="timestamptz">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamptz">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="001-inbox-unique-kafka-coordinates" author="g.stepanov">
+        <addUniqueConstraint
+                tableName="inbox_message"
+                columnNames="kafka_message_id, kafka_partition, kafka_offset"
+                constraintName="uq_inbox_message_kafka_coords"/>
+    </changeSet>
+
+    <changeSet id="001-inbox-index-kafka-message-id" author="g.stepanov">
+        <createIndex indexName="idx_kafka_message_id" tableName="inbox_message">
+            <column name="kafka_message_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

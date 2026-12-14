@@ -1,0 +1,101 @@
+server:
+  port: ${APP_PORT:8080}
+
+spring:
+  application:
+    name: lms
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_HOST_PORT}/${DB_NAME}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.xml
+    user: ${DB_MIGRATOR_USER}
+    password: ${DB_MIGRATOR_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        type:
+          json_format_mapper: org.hibernate.type.format.jackson.Jackson3JsonFormatMapper
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: file-converter-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: org.sg01.example.fcs.dto.ConversionEventDTO
+        spring.json.trusted.packages: "org.sg01.example.fcs.dto.*"
+      max-poll-records: 10
+    listener:
+      ack-mode: manual_immediate
+      concurrency: 3
+
+logging:
+  level:
+    liquibase: INFO
+    org.sg01.example.lms: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+app:
+  kafka:
+    topics:
+      input: file.convert.request
+      output: file.convert.result
+      group-id: conversion-service
+  minio:
+    endpoint: http://localhost:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    source-bucket: input-files
+    target-bucket: converted-files
+  conversion:
+    stale-batch-size: 100 # контролируем как много зависших задач за раз возвращаем в обработку(чтобы не резко не освободить все и не перегрузить сервис)
+    stale-threshold: PT10M
+    stale-job-delay: PT1M
+    stale-job-enabled: true
+    job-max-attempts: 10
+    job-max-batch: 1000
+    job-enabled: true
+    job-delay-ms: 2000
+  outbox:
+    stale-batch-size: 100
+    stale-threshold: PT10M
+    stale-job-delay: PT1M
+    stale-job-enabled: true
+    job-max-attempts: 10
+    job-max-batch: 1000
+    job-enabled: true
+    job-delay-ms: 1000
